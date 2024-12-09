@@ -26,6 +26,7 @@ use PayPal\Rest\ApiContext;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPayment;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPaymentStatus;
 
+
 class MyFatoorahController extends Controller
 {
   private $api_context;
