@@ -108,7 +108,7 @@ class MyFatoorahController extends Controller
     $MobileCode=strlen($request->phone)>9?substr($request->phone, 0,strlen($request->phone) - 9):"+966";
     $Data=[
       'CustomerName'       => $request->name,
-      'InvoiceValue'       => 0.1,
+      'InvoiceValue'       => $amount,
       'DisplayCurrencyIso' => 'SAR',
       'CustomerEmail'      => $request->email,
       'CallBackUrl'        => route('frontend.service_booking.myfatoorah.notify'),
