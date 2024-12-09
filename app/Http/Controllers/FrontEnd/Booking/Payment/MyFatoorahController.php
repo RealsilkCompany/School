@@ -23,7 +23,6 @@ use PayPal\Api\RedirectUrls;
 use PayPal\Api\Transaction;
 use PayPal\Auth\OAuthTokenCredential;
 use PayPal\Rest\ApiContext;
-use MyFatoorah\Library\PaymentMyfatoorahApiV2;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPayment;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPaymentStatus;
 
