@@ -58,6 +58,9 @@ Route::middleware('change.lang')->group(function () {
     //service booking payment notify route
     Route::get('/paypal/payment/notify', 'FrontEnd\Booking\Payment\PayPalController@notify')->name('frontend.service_booking.paypal.notify');
 
+    Route::get('/myfatoorah/payment/notify', 'FrontEnd\Booking\Payment\MyFatoorahController@notify')->name('frontend.service_booking.myfatoorah.notify');
+    Route::get('/myfatoorah/payment/error', 'FrontEnd\Booking\Payment\MyFatoorahController@error')->name('frontend.service_booking.myfatoorah.error');
+
     Route::post('/razorpay/payment/notify', 'FrontEnd\Booking\Payment\RazorpayController@notify')->name('frontend.service_booking.razorpay.notify');
 
     Route::get('/flutterwave/payment/notify', 'FrontEnd\Booking\Payment\FlutterwaveController@notify')

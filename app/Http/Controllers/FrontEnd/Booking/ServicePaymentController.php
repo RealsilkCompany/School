@@ -11,6 +11,7 @@ use App\Http\Controllers\FrontEnd\Booking\Payment\MercadoPagoController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MollieController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\OfflineController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\PayPalController;
+use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorahController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\PaystackController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\PaytmController;
 use App\Http\Controllers\FrontEnd\Booking\Payment\RazorpayController;
@@ -41,12 +42,15 @@ class ServicePaymentController extends Controller
     if ($validator->fails()) {
       return response()->json(['errors' => $validator->errors()], 422);
     }
-
     if ($request['gateway'] == 'paypal') {
       $paypal = new PayPalController();
 
       return $paypal->index($request, 'service booking');
-    } else if ($request['gateway'] == 'instamojo') {
+    }else if ($request['gateway'] == 'myfatoorah') {
+      $myfatoorah = new MyFatoorahController();
+
+      return $myfatoorah->index($request, 'service booking');
+    }  else if ($request['gateway'] == 'instamojo') {
       $instamojo = new InstamojoController();
 
       return $instamojo->index($request, 'service booking');
@@ -82,7 +86,7 @@ class ServicePaymentController extends Controller
       $authorize = new AuthorizenetController();
 
       return $authorize->index($request, 'service booking');
-    } else {
+    }else {
       $offline = new OfflineController();
 
       return $offline->index($request, 'service booking');

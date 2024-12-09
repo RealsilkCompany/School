@@ -58,6 +58,35 @@ class OnlineGatewayController extends Controller
     return redirect()->back();
   }
 
+  public function updateMyFatoorahInfo(Request $request)
+  {
+    $rules = [
+      'myfatoorah_status' => 'required',
+      'myfatoorah_sandbox_status' => 'required',
+      'myfatoorah_api_key' => 'required',
+    ];
+
+    $validator = Validator::make($request->all(), $rules);
+
+    if ($validator->fails()) {
+      return redirect()->back()->withErrors($validator->errors());
+    }
+
+    $information['sandbox_status'] = $request->myfatoorah_sandbox_status;
+    $information['api_key'] = $request->myfatoorah_api_key;
+
+    $paypalInfo = OnlineGateway::where('keyword', 'myfatoorah')->first();
+
+    $paypalInfo->update([
+      'information' => json_encode($information),
+      'status' => $request->myfatoorah_status
+    ]);
+
+    $request->session()->flash('success', 'myfatoorah\'s information updated successfully!');
+
+    return redirect()->back();
+  }
+
   public function updateInstamojoInfo(Request $request)
   {
     $rules = [
