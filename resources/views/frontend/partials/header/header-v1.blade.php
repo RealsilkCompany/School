@@ -40,6 +40,7 @@
             $menuDatas = json_decode($menuInfos);
           @endphp
           <ul id="mainMenu" class="navbar-nav mobile-item mx-auto">
+            
             @foreach ($menuDatas as $menuData)
               @php $href = get_href($menuData) @endphp
               @if (!property_exists($menuData, 'children'))
@@ -64,6 +65,7 @@
                 </li>
               @endif
             @endforeach
+            
           </ul>
         </div>
         <div class="more-option mobile-item">

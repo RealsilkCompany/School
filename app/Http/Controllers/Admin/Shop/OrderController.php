@@ -45,6 +45,33 @@ class OrderController extends Controller
     return view('admin.shop.order.index', compact('orders'));
   }
 
+  public function orders_system(Request $request)
+  {
+    $orderNumber = $paymentStatus = $orderStatus = null;
+    if ($request->filled('order_no')) {
+      $orderNumber = $request['order_no'];
+    }
+    if ($request->filled('payment_status')) {
+      $paymentStatus = $request['payment_status'];
+    }
+    if ($request->filled('order_status')) {
+      $orderStatus = $request['order_status'];
+    }
+
+    $orders = ProductOrder::query()->when($orderNumber, function ($query, $orderNumber) {
+      return $query->where('order_number', 'like', '%' . $orderNumber . '%');
+    })
+      ->when($paymentStatus, function ($query, $paymentStatus) {
+        return $query->where('payment_status', '=', $paymentStatus);
+      })
+      ->when($orderStatus, function ($query, $orderStatus) {
+        return $query->where('order_status', '=', $orderStatus);
+      })
+      ->orderByDesc('id')
+      ->paginate(10);
+    return view('admin.shop.order.index', compact('orders'));
+  }
+
   public function updatePaymentStatus(Request $request, $id)
   {
     $order = ProductOrder::find($id);

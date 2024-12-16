@@ -12,6 +12,9 @@
         <li><a href="{{ route('user.order.index') }}"
             class="{{ request()->routeIs('user.order.index') || request()->routeIs('user.order.details') ? 'active' : '' }}">{{ __('Product Orders') }}
           </a></li>
+          <li><a href="{{ route('user.system.index') }}"
+            class="{{ request()->routeIs('user.system.index') || request()->routeIs('user.system.details')  ? 'active' : '' }}">{{ __('System Orders') }}
+          </a></li>
       @endif
       <li><a href="{{ route('user.change_password') }}"
           class="{{ request()->routeIs('user.change_password') ? 'active' : '' }}">{{ __('Change Password') }} </a>

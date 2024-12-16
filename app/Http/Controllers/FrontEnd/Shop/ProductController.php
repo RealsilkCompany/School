@@ -59,7 +59,7 @@ class ProductController extends Controller
 
 
     $queryResult['products'] = Product::join('product_contents', 'products.id', '=', 'product_contents.product_id')
-      ->where('products.status', '=', 'show')
+      ->where('products.status', '=', 'show')->where('products.product_type', '!=', 'system')
       ->where('product_contents.language_id', '=', $language->id)
       ->when($product_name, function ($query, $product_name) {
         return $query->where('product_contents.title', 'like', '%' . $product_name . '%');
@@ -146,7 +146,7 @@ class ProductController extends Controller
     $productId = ProductContent::where('slug', $slug)->firstOrFail()->product_id;
     $details = Product::join('product_contents', 'products.id', '=', 'product_contents.product_id')
       ->join('product_categories', 'product_categories.id', '=', 'product_contents.product_category_id')
-      ->where('product_contents.language_id', '=', $language->id)
+      ->where('product_contents.language_id', '=', $language->id)->where('products.product_type', '!=', 'system')
       ->where('products.id', $productId)
       ->select('products.id', 'products.slider_images', 'product_contents.title', 'products.average_rating', 'products.current_price', 'products.previous_price', 'product_contents.summary', 'product_contents.content', 'product_categories.name as categoryName', 'product_categories.slug as categorySlug', 'product_categories.id as categoryId', 'product_contents.meta_keywords', 'product_contents.meta_description')
       ->first();

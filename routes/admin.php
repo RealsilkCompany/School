@@ -363,6 +363,29 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
       )->name('admin.shop_management.product.bulk_delete_category');
     });
 
+    // MyCode
+    Route::get('/system', 'Admin\Shop\ProductController@system')->name('admin.shop_management.systems');
+
+    Route::get('/system/{id}/pricing', 'Admin\Shop\PriceController@pricing')->name('admin.shop_management.systems.price');
+
+    
+    Route::get(
+      '/create-price/{id}/{type}',
+      'Admin\Shop\PriceController@create'
+    )->name('admin.shop_management.create_price_system');
+    Route::get(
+      '/edit-price/{id}/{type}',
+      'Admin\Shop\PriceController@edit'
+    )->name('admin.shop_management.edit_price_system');
+
+    Route::post('/store-pricing', 'Admin\Shop\PriceController@store')->name('admin.shop_management.store_pricing');
+    Route::post('/update-pricing/{id}', 'Admin\Shop\PriceController@update')->name('admin.shop_management.update_pricing');
+
+    Route::post('/delete-price/{id}', 'Admin\Shop\PriceController@destroy')->name('admin.shop_management.delete_price');
+
+    Route::post('/bulk-delete-price', 'Admin\Shop\PriceController@bulkDestroy')->name('admin.shop_management.bulk_delete_price');
+
+    // End MyCode
     // product route
     Route::get('/products', 'Admin\Shop\ProductController@index')->name('admin.shop_management.products');
 
@@ -397,6 +420,19 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
     // order route
     Route::get('/orders', 'Admin\Shop\OrderController@orders')->name('admin.shop_management.orders');
 
+    
+    // order system route
+    Route::get('/orders-system', 'Admin\Shop\OrderSystemController@index')->name('admin.shop_management.system.orders');
+
+    Route::post('/system/update/payment-status/{id}', 'Admin\Shop\OrderSystemController@updatePaymentStatus')->name('admin.system.update_payment_status');
+    Route::post('/system/update/refund-status/{id}', 'Admin\Shop\OrderSystemController@updateRefundStatus')->name('admin.system.update_refund_status');
+
+    Route::get('/system/details/{id}', 'Admin\Shop\OrderSystemController@show')->name('admin.system.details');
+
+    Route::post('/system/order-info/delete/{id}', 'Admin\Shop\OrderSystemController@destroy')->name('admin.system.delete');
+    
+    Route::post('/system/update/system-status/{id}', 'Admin\Shop\OrderSystemController@updateAppointmentStatus')->name('admin.system.update_appointment_status');
+    
     Route::prefix('/order/{id}')->group(function () {
       Route::post('/update-payment-status', 'Admin\Shop\OrderController@updatePaymentStatus')->name('admin.shop_management.order.update_payment_status');
 

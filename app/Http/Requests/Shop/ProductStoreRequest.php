@@ -26,7 +26,7 @@ class ProductStoreRequest extends FormRequest
   public function rules()
   {
     $ruleArray = [
-      'slider_images' => 'required',
+      // 'slider_images' => 'required',
       'featured_image' => [
         'required',
         new ImageMimeTypeRule()
@@ -43,16 +43,31 @@ class ProductStoreRequest extends FormRequest
     } elseif ($productType == 'physical') {
       $ruleArray['stock'] = 'required|numeric';
     }
-
+    if ($productType != 'system') {
     $ruleArray['current_price'] = 'required|numeric';
-
+    $ruleArray['slider_images'] = 'required';
+    $ruleArray['buy_active'] = 'required';
+    $ruleArray['demo_active'] = 'required';
+    }
     $defaultLanguage = Language::where('is_default', 1)->first();
     // Default language fields should always be required
     $ruleArray[$defaultLanguage->code . '_title'] = 'required|max:255|unique:product_contents,title';
-    $ruleArray[$defaultLanguage->code . '_category_id'] = 'required';
-    $ruleArray[$defaultLanguage->code . '_summary'] = 'required';
-    $ruleArray[$defaultLanguage->code . '_content'] = 'min:30';
+    if ($productType != 'system') {
+      $ruleArray[$defaultLanguage->code . '_category_id'] = 'required';
+      $ruleArray[$defaultLanguage->code . '_summary'] = 'required';
+      $ruleArray[$defaultLanguage->code . '_content'] = 'min:30';
 
+    }
+    if($productType=="system"){
+      if($this->demo_active==true )
+      {
+        $ruleArray['demo_url'] = 'required';
+      }
+      elseif((!$this->buy_active==true) )
+      {
+        $ruleArray['url_buy'] = 'required';
+      }
+    }
 
     $languages = Language::all();
     foreach ($languages as $language) {
@@ -72,9 +87,13 @@ class ProductStoreRequest extends FormRequest
         $this->filled($code . '_category_id')
       ) {
         $ruleArray[$code . '_title'] = 'required|max:255|unique:product_contents,title';
-        $ruleArray[$code . '_category_id'] = 'required';
-        $ruleArray[$code . '_summary'] = 'required';
-        $ruleArray[$code . '_content'] = 'min:30';
+        
+        if ($productType != 'system') {
+          $ruleArray[$code . '_category_id'] = 'required';
+          $ruleArray[$code . '_summary'] = 'required';
+          $ruleArray[$code . '_content'] = 'min:30';
+        }
+
       }
     }
 
@@ -113,6 +132,8 @@ class ProductStoreRequest extends FormRequest
 
       $messageArray[$language->code . '_content.min'] = 'The content must be at least 30 characters for ' . $language->name . ' language.';
     }
+    $messageArray['url_buy.required'] = 'The URL buy field is required when buy is not active.';
+    $messageArray['demo_url.required'] = 'The URL Demo field is required when Demo is active.';
 
     return $messageArray;
   }

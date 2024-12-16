@@ -62,7 +62,7 @@
 
   <div class="product-type">
     <div class="row">
-      <div class="col-lg-6">
+      <div class="col-lg-4">
         <a href="{{ route('admin.shop_management.create_product', ['type' => 'digital']) }}" class="d-block">
           <div class="card card-stats card-round">
             <div class="card-body">
@@ -88,7 +88,7 @@
         </a>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-lg-4">
         <a href="{{ route('admin.shop_management.create_product', ['type' => 'physical']) }}" class="d-block">
           <div class="card card-stats card-round">
             <div class="card-body">
@@ -106,6 +106,32 @@
                     <h2 class="card-title mt-2 mb-4 text-uppercase">{{ __('Physical Product') }}</h2>
                     <p class="card-category">
                       <strong>{{ __('Total') . ': ' }}</strong>{{ $physicalProductCount . ' ' . __('Items') }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-lg-4">
+        <a href="{{ route('admin.shop_management.create_product', ['type' => 'system']) }}" class="d-block">
+          <div class="card card-stats card-round">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-12">
+                  <div class="col-icon mx-auto">
+                    <div class="icon-big text-center icon-primary bubble-shadow-small">
+                      <i class="icon-screen-desktop"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col col-stats ml-3 ml-sm-0">
+                  <div class="numbers mx-auto text-center">
+                    <h2 class="card-title mt-2 mb-4 text-uppercase">{{ __('System Product') }}</h2>
+                    <p class="card-category">
+                      <strong>{{ __('Total') . ': ' }}</strong>{{ $systemProductCount . ' ' . __('Items') }}</p>
                   </div>
                 </div>
               </div>

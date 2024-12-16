@@ -85,12 +85,28 @@ Route::middleware('change.lang')->group(function () {
   });
 
   //products routes are goes here
+  Route::get('/systems', 'FrontEnd\Shop\SystemController@index')->name('shop.systems')->middleware('shop.status');
+  Route::get('/systems/secess', 'FrontEnd\Shop\SystemController@secess')->name('shop.systems.success');
+
   Route::get('/products', 'FrontEnd\Shop\ProductController@index')->name('shop.products')->middleware('shop.status');
 
   Route::prefix('/product')->middleware(['shop.status'])->group(function () {
     Route::get('/{slug}', 'FrontEnd\Shop\ProductController@show')->name('shop.product_details');
-
+    
     Route::get('/{id}/add-to-cart/{quantity}', 'FrontEnd\Shop\ProductController@addToCart')->name('shop.product.add_to_cart');
+  });
+  Route::prefix('/system')->middleware(['shop.status'])->group(function () {
+    Route::get('/{slug}', 'FrontEnd\Shop\SystemController@show')->name('shop.system_details');
+    Route::get('/{slug}/price/{id}', 'FrontEnd\Shop\SystemController@price')->name('shop.price_details');
+    
+    Route::get('/{id}/order/{type}', 'FrontEnd\Shop\SystemController@Order')->name('shop.system.order');
+    Route::post('payment/process/', 'FrontEnd\Shop\SystemPaymentController@index')->name('frontend.system.payment')->withoutMiddleware('shop.status');
+
+    Route::get('/myfatoorah/payment/notify', 'FrontEnd\Booking\Payment\MyFatoorahController@notify')->name('frontend.system.myfatoorah.notify');
+
+    Route::get('/myfatoorah/payment/error', 'FrontEnd\Booking\Payment\MyFatoorahController@error')->name('frontend.system.myfatoorah.error');
+    
+
   });
 
   Route::prefix('/shop')->middleware(['shop.status'])->group(function () {
@@ -220,7 +236,13 @@ Route::prefix('/user')->middleware(['auth:web', 'account.status', 'change.lang']
   Route::get('appointment/details/{id}', 'FrontEnd\AppointmentController@details')->name('user.appointment.details');
 
   Route::get('order', 'FrontEnd\OrderController@index')->name('user.order.index')->middleware('shop.status');
+
+
   Route::get('/order/details/{id}', 'FrontEnd\OrderController@details')->name('user.order.details')->middleware('shop.status');
+
+  Route::get('order-system', 'FrontEnd\SystemOrderController@index')->name('user.system.index')->middleware('shop.status');
+  Route::get('order-system/details/{id}', 'FrontEnd\SystemOrderController@details')->name('user.system.details');
+
 
   Route::post('download/{product_id}', 'FrontEnd\OrderController@download')->name('user.product_order.product.download')->middleware('shop.status');
 

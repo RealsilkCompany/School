@@ -46,6 +46,7 @@
             </div>
           @endif
           <div class="tab-content" data-aos="fade-up">
+
             @foreach ($terms as $term)
               @php
                 $packages = \App\Models\Package::where('status', '1')->where('term', strtolower($term))->get();

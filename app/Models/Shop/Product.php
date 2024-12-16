@@ -30,7 +30,12 @@ class Product extends Model
     'current_price',
     'previous_price',
     'average_rating',
-    'is_featured'
+    'is_featured',
+    'is_system',
+    'buy_active',
+    'url_buy',
+    'demo_active',
+    'demo_url'
   ];
 
   public function content()

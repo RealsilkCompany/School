@@ -21,6 +21,7 @@ use App\Models\Services\ServiceCategory;
 use App\Models\Services\ServiceContent;
 use App\Models\Shop\ProductCategory;
 use App\Models\Shop\ProductContent;
+use App\Models\PricingContent;
 use App\Models\Shop\ShippingCharge;
 use App\Models\Staff\StaffContent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -135,6 +136,10 @@ class Language extends Model
   public function productContent()
   {
     return $this->hasMany(ProductContent::class);
+  }
+  public function PriceContent()
+  {
+    return $this->hasMany(PricingContent::class, 'language_id', 'id');
   }
 
   public function vendorInfo()

@@ -7,6 +7,8 @@ use App\Http\Helpers\UploadFile;
 use App\Http\Requests\Shop\ProductStoreRequest;
 use App\Http\Requests\Shop\ProductUpdateRequest;
 use App\Models\Language;
+use App\Models\PriceSystem;
+use App\Models\PricingContent;
 use App\Models\Shop\Product;
 use App\Models\Shop\ProductContent;
 use App\Models\Shop\ProductOrder;
@@ -20,6 +22,46 @@ use Mews\Purifier\Facades\Purifier;
 
 class ProductController extends Controller
 {
+  public function pricing(Request $request,$id){
+    
+    $language = Language::where('code', $request->language)->firstOrFail();
+
+    $information['langs'] = Language::all();
+
+    $information['products'] = PriceSystem::query()
+      ->join('pricing_contents', 'price_systems.id', '=', 'pricing_contents.price_system_id')
+      ->where('pricing_contents.language_id', '=', $language->id)->where('price_systems.system_id', '=', $id)
+      ->select('price_systems.id',  'price_systems.featured_image', 'price_systems.price','price_systems.price_month','price_systems.price_year', 'pricing_contents.title', 'pricing_contents.slug',  'price_systems.is_featured')
+      ->orderByDesc('price_systems.id')
+      ->get();
+
+    $information['currencyInfo'] = $this->getCurrencyInfo();
+    $information['id'] = $id;
+
+    $information['themeInfo'] = DB::table('basic_settings')->select('theme_version')->first();
+    return view('admin.shop.product.price.index', $information);
+  }
+
+  public function system(Request $request)
+  {
+    $language = Language::where('code', $request->language)->firstOrFail();
+
+    $information['langs'] = Language::all();
+
+    $information['products'] = Product::query()
+      ->join('product_contents', 'products.id', '=', 'product_contents.product_id')
+      ->leftJoin('product_categories', 'product_categories.id', '=', 'product_contents.product_category_id')
+      ->where('product_contents.language_id', '=', $language->id)->where('products.product_type', '=', "system")
+      ->select('products.id', 'products.product_type', 'products.featured_image', 'products.current_price', 'product_contents.title', 'product_contents.slug', 'product_categories.name as categoryName', 'products.is_featured')
+      ->orderByDesc('products.id')
+      ->get();
+
+    $information['currencyInfo'] = $this->getCurrencyInfo();
+
+    $information['themeInfo'] = DB::table('basic_settings')->select('theme_version')->first();
+    return view('admin.shop.product.system', $information);
+  }
+
   public function index(Request $request)
   {
     $language = Language::where('code', $request->language)->firstOrFail();
@@ -29,7 +71,7 @@ class ProductController extends Controller
     $information['products'] = Product::query()
       ->join('product_contents', 'products.id', '=', 'product_contents.product_id')
       ->join('product_categories', 'product_categories.id', '=', 'product_contents.product_category_id')
-      ->where('product_contents.language_id', '=', $language->id)
+      ->where('product_contents.language_id', '=', $language->id)->where('products.product_type', '!=', "system")
       ->select('products.id', 'products.product_type', 'products.featured_image', 'products.current_price', 'product_contents.title', 'product_contents.slug', 'product_categories.name as categoryName', 'products.is_featured')
       ->orderByDesc('products.id')
       ->get();
@@ -43,12 +85,13 @@ class ProductController extends Controller
   public function productType()
   {
     $information['digitalProductCount'] = Product::where('product_type', 'digital')->count();
-
     $information['physicalProductCount'] = Product::where('product_type', 'physical')->count();
+    $information['systemProductCount'] = Product::where('product_type', 'system')->count();
+
 
     return view('admin.shop.product.product-type', $information);
   }
-
+  
   public function create($type)
   {
     $information['productType'] = $type;
@@ -104,8 +147,12 @@ class ProductController extends Controller
    */
   public function store(ProductStoreRequest $request)
   {
+    // MyCode 
+
     // store featured image in storage
-    $featuredImgName = UploadFile::store(public_path('assets/img/products/featured-images/'), $request->file('featured_image'));
+    $featuredImgName =null;
+    if($request->hasFile('featured_image'))
+      $featuredImgName = UploadFile::store(public_path('assets/img/products/featured-images/'), $request->file('featured_image'));
 
     // store product zip file in storage
     if ($request->hasFile('file')) {
@@ -121,16 +168,18 @@ class ProductController extends Controller
 
     $languages = Language::all();
 
+
     foreach ($languages as $language) {
+      $ch=$request->filled($language->code . '_summary') ||
+      $request->filled($language->code . '_content') ||
+      $request->filled($language->code . '_category_id')&&$request->productType != 'system';
       if (
         $request->filled($language->code . '_title') ||
-        $request->filled($language->code . '_summary') ||
-        $request->filled($language->code . '_content') ||
-        $request->filled($language->code . '_category_id')
+        $ch
       ) {
         $productContent = new ProductContent();
         $productContent->language_id = $language->id;
-        $productContent->product_category_id = $request[$language->code . '_category_id'];
+        $productContent->product_category_id = $request[$language->code . '_category_id']??null;
         $productContent->product_id = $product->id;
         $productContent->title = $request[$language->code . '_title'];
         $productContent->slug = createSlug($request[$language->code . '_title']);
@@ -252,18 +301,19 @@ class ProductController extends Controller
    */
   public function update(ProductUpdateRequest $request, $id)
   {
+
     $product = Product::find($id);
 
     // store featured image in storage
     if ($request->hasFile('featured_image')) {
       $newImage = $request->file('featured_image');
-      $oldImage = $product->featured_image;
+      $oldImage = $product->featured_image??'';
       $featuredImgName = UploadFile::update(public_path('assets/img/products/featured-images/'), $newImage, $oldImage);
     }
 
     // merge slider images with existing images if request has new slider image
     if ($request->filled('slider_images')) {
-      $prevImages = json_decode($product->slider_images);
+      $prevImages = json_decode($product->slider_images??[]) ?? [];
       $newImages = $request['slider_images'];
       $imgArr = array_merge($prevImages, $newImages);
     }
@@ -271,7 +321,7 @@ class ProductController extends Controller
     // store product zip file in storage
     if ($request->hasFile('file')) {
       $newFile = $request->file('file');
-      $oldFile = $product->file;
+      $oldFile = $product->file??'';
       $fileName = UploadFile::update(public_path('assets/file/products/'), $newFile, $oldFile);
     }
 
@@ -338,9 +388,10 @@ class ProductController extends Controller
     // delete the slider images
     $sliderImages = json_decode($product->slider_images);
 
-    foreach ($sliderImages as $sliderImage) {
-      @unlink(public_path('assets/img/products/slider-images/') . $sliderImage);
-    }
+    if($sliderImages && count($sliderImages)>0)
+      foreach ($sliderImages as $sliderImage) {
+        @unlink(public_path('assets/img/products/slider-images/') . $sliderImage);
+      }
 
     // delete the product zip file
     @unlink(public_path('assets/file/products/') . $product->file);

@@ -61,7 +61,7 @@
               </div>
 
               <div class="ml-2">
-                <label for=""><strong>{{ __('Slider Images') . '*' }}</strong></label>
+                <label for=""><strong>{{ __('Slider Images')  }}{{$productType!="system"?'*':''}}</strong></label>
 
                 @php $sliderImages = json_decode($product->slider_images); @endphp
 
@@ -179,11 +179,101 @@
                     </div>
                   @endif
 
+                  @if ($productType == 'system')
+                    <div class="col-lg-12">
+                      <div class="col-12">
+                        <div class="form-group">
+                          <label>{{ __('buy_active') }}</label>
+                          <div class="selectgroup w-100">
+                          <?php
+                            $Enable;
+                            $Disable;
+                            $txt="display: none;";
+
+                            if ($product->buy_active == 1 || is_null($product->buy_active) || $product->buy_active === '') {
+                              $Enable="checked";
+                              $Disable="";
+                            }else{
+                              $txt="";
+                              $Enable="";
+                              $Disable="checked";
+                            }
+                            ?>
+                            <label class="selectgroup-item">
+                              <input type="radio" name="buy_active" value="1" {{$Enable}}  class="selectgroup-input"
+                                >
+                              <span class="selectgroup-button">{{ __('Enable') }}{{$product->buy_active}}</span>
+                            </label>
+  
+                            <label class="selectgroup-item">
+                              <input type="radio" name="buy_active" value="0" {{$Disable}} class="selectgroup-input"
+                                >
+                              <span class="selectgroup-button">{{ __('Disable') }}</span>
+                            </label>
+                          </div>
+                        
+                        </div>
+
+                      </div>
+                    
+                      <div class="col-lg-12" id="url_buy" style="{{$txt}}">
+                          <div class="form-group">
+                            <label>{{ __('Previous Url Buy')  }}</label>
+                            <input type="text"  class="form-control" value="{{$product->url_buy??''}}"  name="url_buy"
+                              placeholder="{{ __('Enter Url Buy') }}">
+                          </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-12">
+                        <div class="form-group">
+                          <label>{{ __('demo_active') }}</label>
+                          <div class="selectgroup w-100">
+                          <?php
+                            $Enable;
+                            $Disable;
+                            $txt="display: none;";
+                            
+                            if ($product->demo_active == false || is_null($product->demo_active) || $product->demo_active === '') {
+                              $Enable="";
+                              $Disable="checked";
+                            }else{
+                              $txt="";
+                              $Enable="checked";
+                              $Disable="";
+                            }
+                            ?>
+                            <label class="selectgroup-item">
+                              <input type="radio" name="demo_active" {{$Enable}} value="1"  class="selectgroup-input"
+                                >
+                              <span class="selectgroup-button">{{ __('Enable') }}</span>
+                            </label>
+    
+                            <label class="selectgroup-item">
+                              <input type="radio" name="demo_active" {{$Disable}} value="0"  class="selectgroup-input"
+                                >
+                              <span class="selectgroup-button">{{ __('Disable') }}</span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+  
+                      <div class="col-lg-12" id="demo_url" style="{{$txt}}">
+                        <div class="form-group">
+                          <label>{{ __('Previous Url Demo')  }}</label>
+                          <input type="text"  class="form-control" value="{{$product->demo_url??''}}"  name="demo_url"
+                            placeholder="{{ __('Enter Url demo') }}">
+                        </div>
+                      </div>
+
+                    </div>
+                  @endif
+
                   @php $currencyText = $currencyInfo->base_currency_text; @endphp
 
                   <div class="col-lg-6">
                     <div class="form-group">
-                      <label>{{ __('Current Price') . '* (' . $currencyText . ')' }}</label>
+                      <label>{{ __('Current Price') }} {{$productType!="system"?'*':''}} {{ '(' . $currencyText . ')' }}</label>
                       <input type="number" step="0.01" class="form-control" name="current_price"
                         placeholder="{{ __('Enter Product Current Price') }}" value="{{ $product->current_price }}">
                     </div>
@@ -233,7 +323,7 @@
                               <div class="form-group">
                                 @php $categories = $language->categories; @endphp
 
-                                <label>{{ __('Category') }}*</label>
+                                <label>{{ __('Category') }}{{$productType!="system"?'*':''}}</label>
                                 <select name="{{ $language->code }}_category_id" class="form-control select2">
                                   <option selected disabled>{{ __('Select a Category') }}</option>
                                   @foreach ($categories as $category)
@@ -250,7 +340,7 @@
                           <div class="row">
                             <div class="col-lg-12">
                               <div class="form-group">
-                                <label>{{ __('Summary') . '*' }}</label>
+                                <label>{{ __('Summary')  }}{{$productType!="system"?'*':''}}</label>
                                 <textarea class="form-control" name="{{ $language->code }}_summary" placeholder="{{ __('Enter Summary') }}"
                                   rows="4">{{ is_null($productData) ? '' : $productData->summary }}</textarea>
                               </div>
@@ -260,7 +350,7 @@
                           <div class="row">
                             <div class="col-lg-12">
                               <div class="form-group">
-                                <label>{{ __('Content') . '*' }}</label>
+                                <label>{{ __('Content')  }}{{$productType!="system"?'*':''}}</label>
                                 <textarea class="form-control summernote" name="{{ $language->code }}_content" data-height="300">{{ is_null($productData) ? '' : replaceBaseUrl($productData->content, 'summernote') }}</textarea>
                               </div>
                             </div>
@@ -317,7 +407,39 @@
     const imgRmvUrl = "{{ route('admin.shop_management.remove_slider_image') }}";
     const imgDetachUrl = "{{ route('admin.shop_management.detach_slider_image') }}";
   </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // حدد جميع الخيارات
+      const buyActiveRadios = document.querySelectorAll('input[name="buy_active"]');
+      const reasonFieldContainer = document.getElementById('url_buy');
 
+      // إضافة مستمع للأحداث على الخيارات
+      buyActiveRadios.forEach(radio => {
+          radio.addEventListener('change', function () {
+              if (this.value === '0') {
+                  reasonFieldContainer.style.display = 'block'; // إظهار الحقل النصي
+              } else {
+                  reasonFieldContainer.style.display = 'none'; // إخفاء الحقل النصي
+              }
+          });
+      });
+      
+      // حدد جميع الخيارات
+      const demoActiveRadios = document.querySelectorAll('input[name="demo_active"]');
+      const demoFieldContainer = document.getElementById('demo_url');
+
+      // إضافة مستمع للأحداث على الخيارات
+      demoActiveRadios.forEach(radio => {
+          radio.addEventListener('change', function () {
+              if (this.value === '0') {
+                demoFieldContainer.style.display = 'none'; // إخفاء الحقل النصي
+              } else {
+                demoFieldContainer.style.display = 'block'; // إظهار الحقل النصي
+              }
+          });
+      });
+  });
+  </script>
   <script type="text/javascript" src="{{ asset('assets/js/slider-image.js') }}"></script>
   <script type="text/javascript" src="{{ asset('assets/js/admin-partial.js') }}"></script>
 @endsection

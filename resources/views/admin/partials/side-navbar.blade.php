@@ -419,12 +419,15 @@ show
             @elseif (request()->routeIs('admin.shop_management.coupons')) active
             @elseif (request()->routeIs('admin.shop_management.product.categories')) active
             @elseif (request()->routeIs('admin.shop_management.products')) active
+            @elseif (request()->routeIs('admin.shop_management.systems.price')) active
             @elseif (request()->routeIs('admin.shop_management.select_product_type')) active
             @elseif (request()->routeIs('admin.shop_management.create_product')) active
             @elseif (request()->routeIs('admin.shop_management.edit_product')) active
             @elseif (request()->routeIs('admin.shop_management.orders')) active
             @elseif (request()->routeIs('admin.shop_management.order.details')) active
+            @elseif (request()->routeIs('admin.shop_management.system.orders')) active
             @elseif (request()->routeIs('admin.shop_management.settings')) active
+            @elseif (request()->routeIs('admin.shop_management.systems')) active
             @elseif (request()->routeIs('admin.shop_management.report')) active @endif">
       <a data-toggle="collapse" href="#shop">
         <i class="fal fa-store-alt"></i>
@@ -439,10 +442,13 @@ show
               @elseif (request()->routeIs('admin.shop_management.coupons')) show
               @elseif (request()->routeIs('admin.shop_management.product.categories')) show
               @elseif (request()->routeIs('admin.shop_management.products')) show
+              @elseif (request()->routeIs('admin.shop_management.systems')) show
+              @elseif (request()->routeIs('admin.shop_management.systems.price')) show
               @elseif (request()->routeIs('admin.shop_management.select_product_type')) show
               @elseif (request()->routeIs('admin.shop_management.create_product')) show
               @elseif (request()->routeIs('admin.shop_management.edit_product')) show
               @elseif (request()->routeIs('admin.shop_management.orders')) show
+              @elseif (request()->routeIs('admin.shop_management.system.orders')) show
               @elseif (request()->routeIs('admin.shop_management.order.details')) show
               @elseif (request()->routeIs('admin.shop_management.settings')) show
               @elseif (request()->routeIs('admin.shop_management.report')) show @endif">
@@ -472,7 +478,7 @@ show
 
           <li class="submenu">
             <a data-toggle="collapse" href="#product"
-              aria-expanded="{{ request()->routeIs('admin.shop_management.product.categories') || request()->routeIs('admin.shop_management.products') || request()->routeIs('admin.shop_management.select_product_type') || request()->routeIs('admin.shop_management.create_product') || request()->routeIs('admin.shop_management.edit_product') ? 'true' : 'false' }}">
+              aria-expanded="{{ request()->routeIs('admin.shop_management.product.categories') || request()->routeIs('admin.shop_management.products') || request()->routeIs('admin.shop_management.select_product_type') || request()->routeIs('admin.shop_management.systems') || request()->routeIs('admin.shop_management.systems.price') || request()->routeIs('admin.shop_management.create_product') || request()->routeIs('admin.shop_management.edit_product') ? 'true' : 'false' }}">
               <span class="sub-item">Manage Products</span>
               <span class="caret"></span>
             </a>
@@ -480,6 +486,8 @@ show
             <div id="product"
               class="collapse
                     @if (request()->routeIs('admin.shop_management.product.categories')) show
+                    @elseif (request()->routeIs('admin.shop_management.systems')) show
+                    @elseif (request()->routeIs('admin.shop_management.systems.price')) show
                     @elseif (request()->routeIs('admin.shop_management.products')) show
                     @elseif (request()->routeIs('admin.shop_management.select_product_type')) show
                     @elseif (request()->routeIs('admin.shop_management.create_product')) show
@@ -501,6 +509,16 @@ show
                     <span class="sub-item">Products</span>
                   </a>
                 </li>
+                <li
+                  class="@if (request()->routeIs('admin.shop_management.systems')) active
+                        @elseif ( request()->routeIs('admin.shop_management.systems.price')) active
+                        @elseif (request()->routeIs('admin.shop_management.select_product_type')) active
+                        @elseif (request()->routeIs('admin.shop_management.create_product')) active
+                        @elseif (request()->routeIs('admin.shop_management.edit_product')) active @endif">
+                  <a href="{{ route('admin.shop_management.systems', ['language' => $defaultLang->code]) }}">
+                    <span class="sub-item">Systems</span>
+                  </a>
+                </li>
               </ul>
             </div>
           </li>
@@ -510,6 +528,13 @@ show
                   @elseif (request()->routeIs('admin.shop_management.order.details')) active @endif">
             <a href="{{ route('admin.shop_management.orders') }}">
               <span class="sub-item">Orders</span>
+            </a>
+          </li>
+          <li
+            class="@if (request()->routeIs('admin.shop_management.system.orders')) active
+                  @elseif (request()->routeIs('admin.shop_management.order.details')) active @endif">
+            <a href="{{ route('admin.shop_management.system.orders', ['language' => $defaultLang->code]) }}">
+              <span class="sub-item">Orders System</span>
             </a>
           </li>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\FrontEnd\Booking\Payment;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\FrontEnd\Booking\ServicePaymentController;
+use App\Http\Controllers\FrontEnd\Shop\SystemPaymentController;
 use App\Http\Helpers\CheckLimitHelper;
 use App\Models\PaymentGateway\OnlineGateway;
 use App\Models\Services\ServiceBooking;
@@ -25,7 +26,9 @@ use PayPal\Auth\OAuthTokenCredential;
 use PayPal\Rest\ApiContext;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPayment;
 use App\Http\Controllers\FrontEnd\Booking\Payment\MyFatoorah\API\Payment\MyFatoorahPaymentStatus;
-
+use Illuminate\Support\Facades\Auth;
+use App\Models\PriceSystem;
+use App\Models\Shop\Product;
 
 class MyFatoorahController extends Controller
 {
@@ -51,55 +54,102 @@ class MyFatoorahController extends Controller
   {
 
     $this->api_context = new MyFatoorahPayment($this->config);
-    // $this->api_context = new PaymentMyfatoorahApiV2($myfatoorahData['api_key'],"KWT",$myfatoorahData['sandbox_status'] == 1?true:false);
-    if (Session::has('serviceData')) {
-      $serviceData = Session::get('serviceData');
-    } else {
-      return redirect()->back()->with('error', 'Something went wrong');
-    }
-    $amount=$serviceData["service_ammount"];
-    if($amount<=0){
-      return redirect()->back()->with('error', 'You Can Not Amount Paid 0 or less ');
-    }
-
-    $staff = Staff::find($request['staffId']);
     $currencyInfo = $this->getCurrencyInfo();
 
-    if ($staff->is_day == 1) {
-      $staffHour = StaffServiceHour::find($request['serviceHourId']);
-    } else {
-      $staffHour = StaffGlobalHour::find($request['serviceHourId']);
-    }
+    
+    // $this->api_context = new PaymentMyfatoorahApiV2($myfatoorahData['api_key'],"KWT",$myfatoorahData['sandbox_status'] == 1?true:false);
+    if($paymentFor!="System booking"){
 
-    $arrData = array(
-      'zoom_status' => $serviceData['zoom_status'],
-      'calender_status' => $serviceData['calendar_status'],
-      'customer_name' => $request['name'],
-      'customer_phone' => $request['phone'],
-      'customer_email' => $request['email'],
-      'customer_address' => $request['address'],
-      'customer_zip_code' => $request['zip_code'],
-      'customer_country' => $request['country'],
-      'start_date' => $staffHour->start_time,
-      'end_date' => $staffHour->end_time,
-      'booking_date' => $request['bookingDate'],
-      'service_hour_id' => $request['serviceHourId'],
-      'staff_id' => $request['staffId'],
-      'max_person' => $request['max_person'],
-      'service_id' => $serviceData['service_id'],
-      'user_id' => $request['user_id'],
-      'vendor_id' => $serviceData['vendor_id'],
-      'customer_paid' => $amount,
-      'currencyText' => $currencyInfo->base_currency_text,
-      'currencyTextPosition' => $currencyInfo->base_currency_text_position,
-      'currencySymbol' => $currencyInfo->base_currency_symbol,
-      'currencySymbolPosition' => $currencyInfo->base_currency_symbol_position,
-      'paymentMethod' => 'MyFatoorah',
-      'gatewayType' => 'online',
-      'paymentStatus' => 'completed',
-      'orderStatus' => 'pending',
-      'refund' => 'pending'
-    );
+      if (Session::has('serviceData')) {
+        $serviceData = Session::get('serviceData');
+      } else {
+        return redirect()->back()->with('error', 'Something went wrong');
+      }
+
+      $amount=$serviceData["service_ammount"];
+      if($amount<=0){
+        return redirect()->back()->with('error', 'You Can Not Amount Paid 0 or less ');
+      }
+
+      $staff = Staff::find($request['staffId']);
+
+      if ($staff->is_day == 1) {
+        $staffHour = StaffServiceHour::find($request['serviceHourId']);
+      } else {
+        $staffHour = StaffGlobalHour::find($request['serviceHourId']);
+      }
+
+        $arrData = array(
+          'zoom_status' => $serviceData['zoom_status'],
+          'calender_status' => $serviceData['calendar_status'],
+          'customer_name' => $request['name'],
+          'customer_phone' => $request['phone'],
+          'customer_email' => $request['email'],
+          'customer_address' => $request['address'],
+          'customer_zip_code' => $request['zip_code'],
+          'customer_country' => $request['country'],
+          'start_date' => $staffHour->start_time,
+          'end_date' => $staffHour->end_time,
+          'booking_date' => $request['bookingDate'],
+          'service_hour_id' => $request['serviceHourId'],
+          'staff_id' => $request['staffId'],
+          'max_person' => $request['max_person'],
+          'service_id' => $serviceData['service_id'],
+          'user_id' => $request['user_id'],
+          'vendor_id' => $serviceData['vendor_id'],
+          'customer_paid' => $amount,
+          'currencyText' => $currencyInfo->base_currency_text,
+          'currencyTextPosition' => $currencyInfo->base_currency_text_position,
+          'currencySymbol' => $currencyInfo->base_currency_symbol,
+          'currencySymbolPosition' => $currencyInfo->base_currency_symbol_position,
+          'paymentMethod' => 'MyFatoorah',
+          'gatewayType' => 'online',
+          'paymentStatus' => 'completed',
+          'orderStatus' => 'pending',
+          'refund' => 'pending'
+        );
+    }else{
+      
+        
+        $amount=0;
+        if($request['price_system']!="system"){
+          $system=PriceSystem::findOrFail($request['system_id']);
+          if($request['price_type']=="month"){
+            $amount=$system->price_month;
+          }else{
+            $amount=$system->price_year;
+          }
+        }
+        else{
+          $system=Product::findOrFail($request['system_id']);
+          if($system->previous_price)
+            $amount=$system->previous_price;
+          else
+            $amount=$system->current_price;
+        }
+        
+        $arrData = array(
+          'customer_name' => $request['name'],
+          'customer_phone' => $request['phone'],
+          'customer_email' => $request['email'],
+          'customer_address' => $request['address'],
+          'customer_zip_code' => $request['zip_code'],
+          'customer_country' => $request['country'],
+          'system_id' => $request['system_id'],
+          'price_system' => $request['price_system'],
+          'user_id' => Auth::guard('web')->user()->id,
+          'customer_paid' => $amount,
+          'currency_text' => $currencyInfo->base_currency_text,
+          'currency_text_position' => $currencyInfo->base_currency_text_position,
+          'currency_symbol' => $currencyInfo->base_currency_symbol,
+          'currency_symbol_position' => $currencyInfo->base_currency_symbol_position,
+          'payment_method' => 'MyFatoorah',
+          'gateway_type' => 'online',
+          'payment_status' => 'completed',
+          'order_status' => 'pending',
+          'refund' => 'pending'
+        );
+    }
 
 
 
@@ -111,8 +161,8 @@ class MyFatoorahController extends Controller
       'InvoiceValue'       => $amount,
       'DisplayCurrencyIso' => 'SAR',
       'CustomerEmail'      => $request->email,
-      'CallBackUrl'        => route('frontend.service_booking.myfatoorah.notify'),
-      'ErrorUrl'           => route('frontend.service_booking.myfatoorah.error'),
+      'CallBackUrl'        => route($paymentFor!="System booking"?'frontend.service_booking.myfatoorah.notify':'frontend.system.myfatoorah.notify'),
+      'ErrorUrl'           => route($paymentFor!="System booking"?'frontend.service_booking.myfatoorah.error':'frontend.system.myfatoorah.error'),
       'MobileCountryCode'  => $MobileCode,
       'CustomerMobile'     => $phone,
       'Language'           => 'en',
@@ -150,15 +200,29 @@ class MyFatoorahController extends Controller
     if ($result->InvoiceStatus=="Paid") {
       $purchaseProcess = new ServicePaymentController();
 
-      zoomCreate($arrData);
-      calendarEventCreate($arrData);
+      if($paymentPurpose!="System booking"){
+        zoomCreate($arrData);
+        calendarEventCreate($arrData);
+  
+        // store service booking information in database
+        $bookingInfo = $purchaseProcess->storeData($arrData);
+  
+        $bookinId = ServiceBooking::where('service_id', $arrData['service_id'])->pluck('id')->first();
+        $type = 'service_payment_approved';
+        payemntStatusMail($type, $bookinId);
 
-      // store service booking information in database
-      $bookingInfo = $purchaseProcess->storeData($arrData);
+      }else{
+          // return $paymentPurpose;
 
-      $bookinId = ServiceBooking::where('service_id', $arrData['service_id'])->pluck('id')->first();
-      $type = 'service_payment_approved';
-      payemntStatusMail($type, $bookinId);
+          $purchaseProcess2 = new SystemPaymentController();
+
+          // store Order System information in database
+          $bookingInfo = $purchaseProcess2->storeData($arrData);
+
+          // $bookinId = ServiceBooking::where('service_id', $arrData['service_id'])->pluck('id')->first();
+          // $type = 'service_payment_approved';
+          // payemntStatusMail($type, $bookinId);
+      }
 
       // remove this session datas
       $request->session()->forget('paymentFor');
@@ -168,7 +232,7 @@ class MyFatoorahController extends Controller
       // redirect url here after succesfully payment
       Session::put('complete', 'payment_complete');
       Session::put('paymentInfo', $bookingInfo);
-      return redirect()->route('frontend.services');
+      return redirect()->route($paymentPurpose!="System booking"?'frontend.services':'shop.systems.success',["Order"=>$bookingInfo])->with('success', 'successfuly payment');;
     } else {
       $request->session()->forget('paymentFor');
       $request->session()->forget('arrData');
