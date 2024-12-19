@@ -86,7 +86,7 @@
                           </div>
                           <div class="label">
                             <a href="{{ route('shop.price_details', ['slug' => $slug, 'id' => $package->id]) }}">
-                              <h3 class="card_title mb-1">{{ $content->title??$package->id }}</h3>
+                              <h3 class="card_title mb-1">{{ $content->title??$package->system_id }}</h3>
                             </a>
 
                           </div>
