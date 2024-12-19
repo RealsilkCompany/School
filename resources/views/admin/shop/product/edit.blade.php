@@ -62,7 +62,7 @@
 
               <div class="ml-2">
                 <label for=""><strong>{{ __('Slider Images')  }}{{$productType!="system"?'*':''}}</strong></label>
-                @if(isset($sliderImages))
+                @if(isset($product->slider_images))
                   @php $sliderImages = json_decode($product->slider_images); @endphp
 
                   @if (count($sliderImages) > 0)
