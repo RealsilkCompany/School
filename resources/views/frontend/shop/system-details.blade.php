@@ -125,7 +125,7 @@
                             @php
                             $sel=$term=='Monthly'?'month':'year';
                             @endphp
-                            <a href="{{route('shop.system.order',['id'=>$details->id,'type'=>'price','sel'=>$sel])}}"
+                            <a href="{{route('shop.system.order',['id'=>$package->id,'type'=>'price','sel'=>$sel])}}"
                               class="btn btn-lg btn-primary radius-sm w-100 no-animation" target="_self">
                               {{ __('Purchase') }}</a>
                           @else
