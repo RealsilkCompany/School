@@ -72,8 +72,8 @@
                 
                   @foreach ($PriceSystem as $package)
                     @php
-                      $futures = \App\Models\FuturePricing::where('price_system_id', $package->system_id)->where('language_id', $currentLang->id)->get();
-                      $content = \App\Models\PricingContent::where('price_system_id', $package->system_id)->where('language_id', $currentLang->id)->first();
+                      $futures = \App\Models\FuturePricing::where('price_system_id', $package->id)->where('language_id', $currentLang->id)->get();
+                      $content = \App\Models\PricingContent::where('price_system_id', $package->id)->where('language_id', $currentLang->id)->first();
 
                       $price=$term=="Monthly"?$package->price_month:$package->price_year;
                     @endphp
@@ -86,7 +86,7 @@
                           </div>
                           <div class="label">
                             <a href="{{ route('shop.price_details', ['slug' => $slug, 'id' => $package->id]) }}">
-                              <h3 class="card_title mb-1">{{ $content->title??$package->system_id }}</h3>
+                              <h3 class="card_title mb-1">{{ $content->title??$package->id }}</h3>
                             </a>
 
                           </div>
