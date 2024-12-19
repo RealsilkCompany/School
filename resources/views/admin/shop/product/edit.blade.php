@@ -62,33 +62,33 @@
 
               <div class="ml-2">
                 <label for=""><strong>{{ __('Slider Images')  }}{{$productType!="system"?'*':''}}</strong></label>
+                @if(isset($sliderImages))
+                  @php $sliderImages = json_decode($product->slider_images); @endphp
 
-                @php $sliderImages = json_decode($product->slider_images); @endphp
-
-                @if (count($sliderImages) > 0)
-                  <div id="reload-slider-div">
-                    <div class="row mt-2">
-                      <div class="col">
-                        <table class="table" id="img-table">
-                          @foreach ($sliderImages as $key => $sliderImage)
-                            <tr class="table-row" id="{{ 'slider-image-' . $key }}">
-                              <td>
-                                <img class="thumb-preview wf-150"
-                                  src="{{ asset('assets/img/products/slider-images/' . $sliderImage) }}"
-                                  alt="slider image">
-                              </td>
-                              <td>
-                                <i class="fa fa-times-circle"
-                                  onclick="rmvStoredImg({{ $product->id }}, {{ $key }})"></i>
-                              </td>
-                            </tr>
-                          @endforeach
-                        </table>
+                  @if (count($sliderImages) > 0)
+                    <div id="reload-slider-div">
+                      <div class="row mt-2">
+                        <div class="col">
+                          <table class="table" id="img-table">
+                            @foreach ($sliderImages as $key => $sliderImage)
+                              <tr class="table-row" id="{{ 'slider-image-' . $key }}">
+                                <td>
+                                  <img class="thumb-preview wf-150"
+                                    src="{{ asset('assets/img/products/slider-images/' . $sliderImage) }}"
+                                    alt="slider image">
+                                </td>
+                                <td>
+                                  <i class="fa fa-times-circle"
+                                    onclick="rmvStoredImg({{ $product->id }}, {{ $key }})"></i>
+                                </td>
+                              </tr>
+                            @endforeach
+                          </table>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  @endif
                 @endif
-
                 <form id="slider-dropzone" enctype="multipart/form-data" class="dropzone mt-2 mb-0">
                   @csrf
                   <div class="fallback"></div>
