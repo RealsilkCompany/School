@@ -72,8 +72,8 @@
                 
                   @foreach ($PriceSystem as $package)
                     @php
-                      $futures = \App\Models\FuturePricing::where('price_system_id', $package->id)->where('language_id', $currentLang->id)->get();
-                      $content = \App\Models\PricingContent::where('price_system_id', $package->id)->where('language_id', $currentLang->id)->first();
+                      $futures = \App\Models\FuturePricing::where('price_system_id', $package->system_id)->where('language_id', $currentLang->id)->get();
+                      $content = \App\Models\PricingContent::where('price_system_id', $package->system_id)->where('language_id', $currentLang->id)->first();
 
                       $price=$term=="Monthly"?$package->price_month:$package->price_year;
                     @endphp
